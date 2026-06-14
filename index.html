@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bowel US">
+<meta name="theme-color" content="#0F6E56">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Paediatric Bowel US — On-call protocol</title>
+<style>
+:root {
+  --bg: #FBFBF9;
+  --surface: #FFFFFF;
+  --line: rgba(28,28,26,0.07);
+  --line-med: rgba(28,28,26,0.12);
+  --ink: #1C1C1A;
+  --ink-soft: #6B6A65;
+  --ink-faint: #A3A19A;
+  --accent: #0F6E56;
+  --accent-mid: #1D9E75;
+  --accent-soft: #5DCAA5;
+  --accent-tint: #EDF6F2;
+  --accent-deep: #085041;
+  --flag: #C2693F;
+  --flag-tint: #FBF1EC;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #181816; --surface: #212120;
+    --line: rgba(255,255,255,0.07); --line-med: rgba(255,255,255,0.13);
+    --ink: #F4F3F0; --ink-soft: #A7A59E; --ink-faint: #6E6C66;
+    --accent: #5DCAA5; --accent-mid: #9FE1CB; --accent-soft: #9FE1CB;
+    --accent-tint: #1A2E27; --accent-deep: #9FE1CB;
+    --flag: #E0916C; --flag-tint: #2C2320;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg); color: var(--ink);
+  line-height: 1.6; -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+}
+
+/* ── HEADER ── */
+header {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--bg);
+  padding: max(20px, env(safe-area-inset-top)) 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.eyebrow {
+  font-size: 11px; font-weight: 500; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--ink-faint); margin: 0 0 3px;
+}
+h1 {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 21px; font-weight: 600; margin: 0 0 14px;
+  letter-spacing: -.01em;
+}
+
+/* ── INDICATION TABS ── */
+.tabs {
+  display: flex; gap: 20px; overflow-x: auto;
+  padding-bottom: 0; scrollbar-width: none; -ms-overflow-style: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 0 0 auto; appearance: none; border: none; background: none;
+  color: var(--ink-faint); font-size: 14px; font-weight: 500;
+  font-family: inherit; padding: 0 0 12px; white-space: nowrap;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer;
+}
+.tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+.tab:active { opacity: .7; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+  background: var(--bg); border-top: 1px solid var(--line);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-btn {
+  flex: 1; appearance: none; border: none; background: none;
+  font-family: inherit; font-size: 11px; font-weight: 500;
+  color: var(--ink-faint); padding: 10px 4px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer;
+}
+.nav-btn svg { width: 22px; height: 22px; }
+.nav-btn.active { color: var(--accent); }
+.nav-btn.active svg { stroke: var(--accent); }
+
+/* ── MAIN ── */
+main { padding: 20px 20px 8px; max-width: 640px; margin: 0 auto; }
+.section-hidden { display: none; }
+.age-band { font-size: 13px; color: var(--ink-soft); margin: 0 0 20px; }
+
+/* ── SECTION BLOCKS ── */
+.block { margin-bottom: 32px; }
+.block h2 {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  margin: 0 0 14px; display: flex; align-items: center; gap: 8px;
+}
+.block.warn, .block.danger {
+  border-left: 2px solid var(--flag); padding-left: 16px;
+}
+.block.warn li::marker, .block.danger li::marker { color: var(--flag); }
+ul.plain-list { margin: 0; padding-left: 18px; font-size: 14.5px; }
+ul.plain-list li { margin-bottom: 8px; }
+ul.plain-list li:last-child { margin-bottom: 0; }
+
+/* ── VIEWS CARDS ── */
+.views-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px;
+}
+.view-card {
+  background: var(--surface); border: 0.5px solid var(--line-med);
+  border-radius: 14px; padding: 13px 12px; display: flex; flex-direction: column; gap: 9px;
+}
+.view-card.full { grid-column: 1 / -1; }
+.view-card-top { display: flex; align-items: center; gap: 9px; }
+.view-icon-wrap {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: var(--accent-tint);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.view-title { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.view-desc {
+  font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; margin: 0;
+  border-top: 0.5px solid var(--line); padding-top: 9px;
+}
+.tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag {
+  font-size: 11px; font-weight: 500; padding: 2px 8px;
+  border-radius: 100px; background: var(--accent-tint);
+  color: var(--accent-deep);
+}
+
+/* ── CHECKLIST GRID ── */
+.check-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px;
+}
+.check-card {
+  background: var(--surface); border: 0.5px solid var(--line-med);
+  border-radius: 14px; padding: 14px 10px 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  cursor: pointer; user-select: none;
+}
+.check-card:active { transform: scale(.97); }
+.check-card.checked {
+  background: var(--accent-tint); border-color: var(--accent-mid);
+}
+.check-card svg { flex-shrink: 0; }
+.check-label {
+  font-size: 12px; font-weight: 500; text-align: center;
+  color: var(--ink); line-height: 1.35;
+}
+.check-card.checked .check-label { color: var(--accent-deep); }
+@media (prefers-color-scheme: dark) { .check-card.checked .check-label { color: var(--accent-mid); } }
+.check-tick {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.check-tick.done { background: var(--accent); }
+.check-tick.done svg { stroke: #fff; width: 12px; height: 12px; }
+.check-tick.empty {
+  border: 1.5px solid var(--line-med);
+}
+.reset-row { margin-top: 16px; }
+.reset-btn {
+  appearance: none; border: none; background: none;
+  color: var(--ink-soft); font-size: 13px; font-family: inherit;
+  text-decoration: underline; text-decoration-color: var(--line-med);
+  text-underline-offset: 3px; cursor: pointer; padding: 0;
+}
+
+/* ── MEASUREMENTS ── */
+.meas-toggle {
+  display: flex; border: 0.5px solid var(--line-med);
+  border-radius: 10px; overflow: hidden; margin-bottom: 16px;
+}
+.meas-toggle-btn {
+  flex: 1; appearance: none; border: none; font-family: inherit;
+  font-size: 13px; font-weight: 500; padding: 9px 0; cursor: pointer;
+  background: var(--surface); color: var(--ink-soft);
+}
+.meas-toggle-btn:first-child { border-right: 0.5px solid var(--line-med); }
+.meas-toggle-btn.active { background: var(--accent); color: #fff; }
+.age-row {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+}
+.age-row-label { font-size: 13px; color: var(--ink-soft); min-width: 62px; }
+.age-row-val {
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  min-width: 56px; text-align: right; font-variant-numeric: tabular-nums;
+}
+input[type=range] {
+  flex: 1; accent-color: var(--accent); height: 4px; cursor: pointer;
+}
+.meas-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px;
+}
+.meas-card {
+  background: var(--surface); border: 0.5px solid var(--line-med);
+  border-radius: 14px; padding: 13px 12px;
+}
+.meas-card.full { grid-column: 1 / -1; }
+.meas-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+.meas-icon-wrap {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--accent-tint);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.meas-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+.meas-rows { display: flex; flex-direction: column; gap: 7px; }
+.meas-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.meas-row-lbl { font-size: 11.5px; color: var(--ink-soft); }
+.meas-row-val { font-size: 13px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.meas-row-val.abnormal { color: var(--flag); }
+.meas-note {
+  font-size: 11px; color: var(--ink-faint); margin: 8px 0 0;
+  padding-top: 8px; border-top: 0.5px solid var(--line); line-height: 1.5;
+}
+.ref-note {
+  font-size: 11px; color: var(--ink-faint); text-align: center;
+  margin-top: 16px; line-height: 1.6;
+}
+
+/* ── SECTION ICONS ── */
+.sec-icon { width: 16px; height: 16px; stroke: currentColor; fill: none;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Paediatric bowel ultrasound on-call protocol reference for appendicitis, intussusception, pyloric stenosis and malrotation, with views cards, pitfalls, escalation, scan checklist and measurement reference</h2>
+
+<header>
+  <p class="eyebrow">On-call quick reference</p>
+  <h1>Paediatric bowel US</h1>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Indication"></nav>
+</header>
+
+<main id="main"></main>
+
+<nav class="bottom-nav" role="navigation" aria-label="Section">
+  <button class="nav-btn active" id="nav-protocol" onclick="setSection('protocol')">
+    <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Protocol
+  </button>
+  <button class="nav-btn" id="nav-measurements" onclick="setSection('measurements')">
+    <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+    Measurements
+  </button>
+</nav>
+
+<script>
+const DATA = {
+  appy: {
+    label: "Appendicitis",
+    age: "Any age — most common 5–15 years",
+    views: [
+      { title: "Appendix", desc: "Long & short axis. Outer wall-to-wall diameter (mm), compressibility.", full: false, tags: [], icon: "appendix" },
+      { title: "Wall", desc: "Hyperaemia on colour Doppler. Wall thickness & layering.", full: false, tags: [], icon: "doppler" },
+      { title: "Surrounding", desc: "Free fluid in RIF & pelvis, appendicolith, periappendiceal fat changes.", full: false, tags: ["RIF","Pelvis","Fat stranding"], icon: "fluid" },
+      { title: "If non-diagnostic", desc: "Document graded compression attempt, position used, secondary signs — free fluid, lymphadenopathy, bowel wall changes.", full: true, tags: [], icon: "document" },
+    ],
+    pitfalls: [
+      "Reporting 'appendix not visualised' without documenting the technique tried (position, graded compression, transducer)",
+      "Measuring diameter inner-wall to inner-wall instead of outer to outer",
+      "Missing a normal-calibre appendix with surrounding fat stranding or free fluid as a secondary sign",
+      "Not scanning the pelvis for free fluid or a pelvic-tip appendix"
+    ],
+    escalate: [
+      "Appendix not seen and clinical suspicion remains high after the full protocol",
+      "Free fluid, abscess or perforation features seen",
+      "Findings discordant with the clinical picture"
+    ],
+    checklist: [
+      { icon: "appendixMeasure", label: "Identified in two planes" },
+      { icon: "compression", label: "Compressibility assessed" },
+      { icon: "doppler", label: "Colour Doppler wall" },
+      { icon: "fluidRif", label: "RIF free fluid" },
+      { icon: "fluidPelvis", label: "Pelvic free fluid" },
+      { icon: "appendicolith", label: "Appendicolith checked" },
+      { icon: "document", label: "Technique documented" }
+    ]
+  },
+  intus: {
+    label: "Intussusception",
+    age: "Typical 6 months – 3 years; consider lead point outside this range",
+    views: [
+      { title: "Mass", desc: "Transverse 'target sign' diameter, longitudinal 'pseudo-kidney' sign, location.", full: false, tags: [], icon: "target" },
+      { title: "Doppler", desc: "Colour flow within intussusceptum wall — perfused vs absent.", full: false, tags: [], icon: "doppler" },
+      { title: "Lead point", desc: "Document any lymph node or mass trapped within the intussusception.", full: false, tags: [], icon: "leadpoint" },
+      { title: "Free fluid", desc: "Trapped fluid between bowel layers — poor prognostic sign for reduction.", full: false, tags: [], icon: "fluid" },
+    ],
+    pitfalls: [
+      "Not assessing Doppler flow within the intussusceptum — critical for the reduction decision",
+      "Missing a pathological lead point (duplication cyst, lymphoma) outside the typical age range",
+      "Stopping once the mass is found without checking for trapped fluid or a second lesion elsewhere"
+    ],
+    escalate: [
+      "Absent Doppler flow within the intussusceptum",
+      "Trapped free fluid or signs of ischaemia",
+      "Age outside 6 months – 3 years — consider pathological lead point"
+    ],
+    checklist: [
+      { icon: "targetSign", label: "Target sign measured" },
+      { icon: "pseudoKidney", label: "Pseudo-kidney confirmed" },
+      { icon: "dopplerMass", label: "Doppler flow assessed" },
+      { icon: "leadPoint", label: "Lead point assessed" },
+      { icon: "trappedFluid", label: "Trapped fluid checked" },
+      { icon: "abdomenScreen", label: "Abdomen screened" }
+    ]
+  },
+  pylorus: {
+    label: "Pyloric stenosis",
+    age: "Typical 2–8 weeks",
+    views: [
+      { title: "Pylorus", desc: "Muscle wall thickness (mm) and canal length (mm) in true long axis.", full: false, tags: [], icon: "pylorus" },
+      { title: "Function", desc: "Real-time observation of fluid transit through the canal during feed if available.", full: false, tags: [], icon: "transit" },
+      { title: "Stomach", desc: "Gastric distension and fluid content noted.", full: true, tags: [], icon: "fluid" },
+    ],
+    pitfalls: [
+      "Measuring wall thickness off an oblique plane — re-align until canal is seen in true long axis",
+      "Not observing real-time peristalsis/transit, relying on static measurements alone",
+      "Confusing antral contraction (transient) with true pyloric hypertrophy — re-scan after relaxation"
+    ],
+    escalate: [
+      "Borderline measurements with strong clinical suspicion — repeat scan or discuss rather than calling normal",
+      "Bilious vomiting — consider malrotation instead"
+    ],
+    checklist: [
+      { icon: "pylorusLongAxis", label: "True long axis" },
+      { icon: "wallThickness", label: "Wall thickness" },
+      { icon: "canalLength", label: "Canal length" },
+      { icon: "transit", label: "Transit observed" },
+      { icon: "antrumExclude", label: "Antrum excluded" }
+    ]
+  },
+  malrotation: {
+    label: "Malrotation",
+    age: "Most common <1 year, but any age",
+    views: [
+      { title: "SMA / SMV", desc: "Relative position of superior mesenteric artery and vein.", full: false, tags: [], icon: "smasmv" },
+      { title: "Duodenum", desc: "Course of third part of duodenum — retroperitoneal and crossing midline.", full: false, tags: [], icon: "duodenum" },
+      { title: "Whirlpool sign", desc: "Colour Doppler of mesenteric vessels for whirlpool / corkscrew pattern.", full: false, tags: [], icon: "doppler" },
+      { title: "Free fluid", desc: "Assess for free fluid as a sign of ischaemia.", full: false, tags: [], icon: "fluid" },
+    ],
+    pitfalls: [
+      "Not assessing SMA/SMV relationship — inverted or abnormal relationship raises concern",
+      "Missing the whirlpool sign because colour Doppler of mesenteric vessels wasn't used",
+      "Treating a normal upper GI contrast study elsewhere as reassurance without completing the US assessment"
+    ],
+    escalate: [
+      "Abnormal SMA/SMV relationship or whirlpool sign — urgent surgical discussion",
+      "Free fluid or other ischaemic signs present",
+      "Bilious vomiting with any equivocal finding"
+    ],
+    checklist: [
+      { icon: "smaSmv", label: "SMA/SMV assessed" },
+      { icon: "duodenum", label: "Duodenum traced" },
+      { icon: "whirlpool", label: "Whirlpool sign" },
+      { icon: "fluidGeneral", label: "Free fluid checked" }
+    ]
+  }
+};
+
+const ORDER = ["appy","intus","pylorus","malrotation"];
+const STORAGE_KEY = "bowelProtocolV2";
+
+function loadChecks() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); } catch(e) { return {}; } }
+function saveChecks(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch(e) {} }
+
+let checks = loadChecks();
+let activeInd = ORDER[0];
+let activeSection = 'protocol';
+let measMode = 'child';
+let measAge = 5;
+
+/* ── VIEW ICONS ── */
+const VI = {
+  appendix: `<svg width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#0F6E56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="20" cy="20" rx="14" ry="9" transform="rotate(-20 20 20)"/><line x1="9" y1="13" x2="31" y2="27" stroke="#1D9E75" stroke-dasharray="3 2"/></svg>`,
+  doppler: `<svg width="20" height="20" viewBox="0 0 40 40" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="20" cy="20" rx="13" ry="8" stroke="#0F6E56"/><path d="M12 17 q2-3 4 0 q2 3 4 0 q2-3 4 0 q2 3 4 0" stroke="#C2693F"/><path d="M12 23 q2 3 4 0 q2-3 4 0 q2 3 4 0 q2-3 4 0" stroke="#1D9E75"/></svg>`,
+  fluid: `<svg width="20" height="20" viewBox="0 0 40 40" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 28 q10-16 20 0 q-10 8-20 0Z" fill="#EDF6F2" stroke="#1D9E75"/></svg>`,
+  document: `<svg width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#0F6E56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="6" width="18" height="28" rx="2"/><line x1="15" y1="13" x2="25" y2="13"/><line x1="15" y1="18" x2="25" y2="18"/><line x1="15" y1="23" x2="22" y2="23"/></svg>`,
+  target: `<svg width="20" height="20" viewBox="0 0 40 40" fill="none" stroke-width="1.8"><circle cx="20" cy="20" r="13" stroke="#0F6E56"/><circle cx="20" cy="20" r="8" fill="#EDF6F2" stroke="#1D9E75"/><circle cx="20" cy="20" r="3" fill="#0F6E56" stroke="#0F6E56"/></svg>`,
+  leadpoint: `<svg width="20" height="20" viewBox="0 0 40 40" fill="none" stroke-width="1.8"><circle cx="20" cy="20" r="13" stroke="#0F6E56"/><circle cx="20" cy="20" r="4" fill="#FAC775" stroke="#854F0B"/></svg>`,
+  pylorus: `<svg width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#0F6E56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20 l10-3 l8 0 l6 3 l-6 3 l-8 0Z"/></svg>`,
+  transit: `<svg width="20" height="20" viewBox="0 0 40 40" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20 l10-3 l8 0 l6 3 l-6 3 l-8 0Z" stroke="#0F6E56"/><circle cx="13" cy="20" r="2" fill="#1D9E75" stroke="#1D9E75"/></svg>`,
+  smasmv: `<svg width="20" height="20" viewBox="0 0 40 40" fill="none" stroke-width="1.8"><circle cx="16" cy="20" r="5" fill="#EDF6F2" stroke="#1D9E75"/><circle cx="26" cy="20" r="5" fill="none" stroke="#C2693F"/></svg>`,
+  duodenum: `<svg width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#0F6E56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14 q4 0 4 6 q0 6 6 6 q8 0 8-4 q0-4 6-4"/><circle cx="8" cy="14" r="2" fill="#1D9E75" stroke="#1D9E75"/></svg>`,
+};
+
+/* ── CHECKLIST ICONS ── */
+const AH = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+const ci = (inner, stroke='#085041') => `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${AH}${inner}</svg>`;
+
+const CI = {
+  appendixMeasure: ci(`<ellipse cx="20" cy="20" rx="14" ry="9" transform="rotate(-20 20 20)"/><line x1="9" y1="13" x2="31" y2="27" stroke="#1D9E75" stroke-dasharray="2 2"/><line x1="7" y1="11" x2="11" y2="15" stroke="#1D9E75"/><line x1="29" y1="25" x2="33" y2="29" stroke="#1D9E75"/>`),
+  compression: ci(`<ellipse cx="20" cy="20" rx="13" ry="7"/><path d="M20 6L20 11" stroke="#1D9E75" marker-end="url(#ah)"/><path d="M20 34L20 29" stroke="#1D9E75" marker-end="url(#ah)"/>`),
+  doppler: ci(`<ellipse cx="20" cy="20" rx="13" ry="8"/><path d="M12 17 q2-3 4 0 q2 3 4 0 q2-3 4 0 q2 3 4 0" stroke="#C2693F"/><path d="M12 23 q2 3 4 0 q2-3 4 0 q2 3 4 0 q2-3 4 0" stroke="#1D9E75"/>`),
+  fluidRif: ci(`<path d="M10 28 q10-16 20 0 q-10 8-20 0Z" fill="#EDF6F2" stroke="#1D9E75"/><path d="M14 26 q3-4 6 0" stroke="#1D9E75" opacity="0.5"/>`),
+  fluidPelvis: ci(`<path d="M11 14 q9-6 18 0 l0 14 q-9 6-18 0Z"/><ellipse cx="20" cy="25" rx="6" ry="3" fill="#EDF6F2" stroke="#1D9E75"/>`),
+  appendicolith: ci(`<ellipse cx="20" cy="18" rx="13" ry="7"/><circle cx="20" cy="18" r="3" fill="#FAC775" stroke="#854F0B"/><path d="M20 21L17 30 M20 21L23 30" stroke-dasharray="1 1.5" opacity="0.4"/>`),
+  document: ci(`<rect x="11" y="6" width="18" height="28" rx="2"/><line x1="15" y1="13" x2="25" y2="13"/><line x1="15" y1="18" x2="25" y2="18"/><line x1="15" y1="23" x2="22" y2="23"/>`),
+  targetSign: ci(`<circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="8" fill="#EDF6F2" stroke="#1D9E75"/><circle cx="20" cy="20" r="3" fill="#085041"/>`),
+  pseudoKidney: ci(`<path d="M14 8 q12 0 12 12 q0 12-12 12 q-4 0-4-4 l0-16 q0-4 4-4Z"/><ellipse cx="20" cy="20" rx="5" ry="9" fill="#EDF6F2" stroke="#1D9E75"/>`),
+  dopplerMass: ci(`<circle cx="20" cy="20" r="13"/><path d="M12 17 q2-3 4 0 q2 3 4 0 q2-3 4 0 q2 3 4 0" stroke="#C2693F"/><path d="M12 23 q2 3 4 0 q2-3 4 0 q2 3 4 0 q2-3 4 0" stroke="#1D9E75"/>`),
+  leadPoint: ci(`<circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="4" fill="#FAC775" stroke="#854F0B"/>`),
+  trappedFluid: ci(`<circle cx="20" cy="20" r="13"/><path d="M14 24 q6 6 12 0" fill="#EDF6F2" stroke="#1D9E75"/>`),
+  abdomenScreen: ci(`<rect x="7" y="9" width="26" height="22" rx="4"/><circle cx="14" cy="16" r="2" stroke="#1D9E75"/><circle cx="26" cy="24" r="2" stroke="#1D9E75"/>`),
+  pylorusLongAxis: ci(`<path d="M8 20 l10-3 l8 0 l6 3 l-6 3 l-8 0Z"/><line x1="9" y1="14" x2="31" y2="14" stroke="#1D9E75" stroke-dasharray="2 2"/><line x1="7" y1="12" x2="11" y2="16" stroke="#1D9E75"/><line x1="29" y1="12" x2="33" y2="16" stroke="#1D9E75"/>`),
+  wallThickness: ci(`<path d="M8 20 l10-3 l8 0 l6 3 l-6 3 l-8 0Z"/><path d="M18 17 l8 0" stroke="#1D9E75" stroke-width="3"/><line x1="18" y1="11" x2="18" y2="17" stroke="#1D9E75" stroke-dasharray="2 2"/><line x1="26" y1="11" x2="26" y2="17" stroke="#1D9E75" stroke-dasharray="2 2"/>`),
+  canalLength: ci(`<path d="M8 20 l10-3 l8 0 l6 3 l-6 3 l-8 0Z"/><line x1="18" y1="26" x2="26" y2="26" stroke="#1D9E75" stroke-dasharray="2 2"/><line x1="18" y1="24" x2="18" y2="28" stroke="#1D9E75"/><line x1="26" y1="24" x2="26" y2="28" stroke="#1D9E75"/>`),
+  transit: ci(`<path d="M8 20 l10-3 l8 0 l6 3 l-6 3 l-8 0Z"/><circle cx="13" cy="20" r="1.5" fill="#1D9E75" stroke="#1D9E75"/><path d="M16 20L29 20" stroke="#1D9E75" stroke-dasharray="2 2" marker-end="url(#ah)"/>`),
+  antrumExclude: ci(`<path d="M8 20 l10-3 l8 0 l6 3 l-6 3 l-8 0Z" opacity="0.3"/><path d="M14 12L26 28 M26 12L14 28" stroke="#C2693F"/>`),
+  smaSmv: ci(`<circle cx="16" cy="20" r="5" fill="#EDF6F2" stroke="#1D9E75"/><circle cx="26" cy="20" r="5" stroke="#C2693F"/>`),
+  duodenum: ci(`<path d="M8 14 q4 0 4 6 q0 6 6 6 q8 0 8-4 q0-4 6-4"/><circle cx="8" cy="14" r="1.5" fill="#1D9E75" stroke="#1D9E75"/><circle cx="32" cy="18" r="1.5" fill="#1D9E75" stroke="#1D9E75"/>`),
+  whirlpool: ci(`<path d="M20 20 m0-9 a9 9 0 1 1-9 9 a5 5 0 1 0 5-5 a2 2 0 1 1 2 2" stroke="#1D9E75"/>`),
+  fluidGeneral: ci(`<path d="M10 28 q10-16 20 0 q-10 8-20 0Z" fill="#EDF6F2" stroke="#1D9E75"/>`)
+};
+
+const MEAS_ICONS = {
+  appendix: `<svg width="18" height="18" viewBox="0 0 40 40" fill="none" stroke="#0F6E56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="20" cy="20" rx="14" ry="9" transform="rotate(-20 20 20)"/></svg>`,
+  bowel: `<svg width="18" height="18" viewBox="0 0 40 40" fill="none" stroke-width="1.8"><circle cx="20" cy="20" r="12" stroke="#0F6E56"/><circle cx="20" cy="20" r="6" stroke="#1D9E75"/></svg>`,
+  kidney: `<svg width="18" height="18" viewBox="0 0 40 40" fill="none" stroke="#0F6E56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 8 c8 2 12 10 10 18 c-2 8-10 12-16 8 c-4-3-4-8-2-12 c2-4 2-8-2-10 c6-6 10-4 10-4Z"/></svg>`,
+  spleen: `<svg width="18" height="18" viewBox="0 0 40 40" fill="none" stroke="#0F6E56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 28 c-4-6-2-18 6-20 c6-2 14 2 14 10 c0 6-4 10-8 12 c-4 2-10 2-12-2Z"/></svg>`,
+  pylorus: `<svg width="18" height="18" viewBox="0 0 40 40" fill="none" stroke="#0F6E56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20 l10-3 l8 0 l6 3 l-6 3 l-8 0Z"/></svg>`,
+};
+
+function kidneyLength(age, mode) {
+  if (mode==='neo') {
+    if (age<28) return {mean:3.0,sd:0.3};
+    if (age<32) return {mean:3.5,sd:0.3};
+    if (age<36) return {mean:3.9,sd:0.3};
+    return {mean:4.3,sd:0.4};
+  }
+  if (age===0) return {mean:4.5,sd:0.4};
+  return {mean:+(4.5+age*0.55).toFixed(1), sd:0.5};
+}
+function spleenLength(age, mode) {
+  if (mode==='neo') {
+    if (age<28) return {mean:2.5,sd:0.3};
+    if (age<32) return {mean:3.0,sd:0.3};
+    if (age<36) return {mean:3.6,sd:0.4};
+    return {mean:4.0,sd:0.5};
+  }
+  if (age===0) return {mean:5.0,sd:0.5};
+  if (age<=2) return {mean:+(5.5+age*0.5).toFixed(1),sd:0.6};
+  if (age<=8) return {mean:+(6.5+age*0.4).toFixed(1),sd:0.7};
+  return {mean:+(9.0+(age-8)*0.35).toFixed(1),sd:0.8};
+}
+function fmt(n) { return (+n).toFixed(1); }
+
+/* ── TABS ── */
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = ORDER.map(k => {
+    const d = DATA[k];
+    return `<button class="tab${k===activeInd?' active':''}" role="tab" aria-selected="${k===activeInd}" data-key="${k}">${d.label}</button>`;
+  }).join('');
+  tabs.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeInd = btn.dataset.key;
+      renderTabs();
+      renderProtocol();
+      window.scrollTo({top:0,behavior:'instant'});
+    });
+  });
+}
+
+/* ── SECTION SWITCH ── */
+function setSection(s) {
+  activeSection = s;
+  ['protocol','measurements'].forEach(id => {
+    document.getElementById('sec-'+id).classList.toggle('section-hidden', id!==s);
+    document.getElementById('nav-'+id).classList.toggle('active', id===s);
+  });
+}
+
+/* ── PROTOCOL ── */
+function renderProtocol() {
+  const d = DATA[activeInd];
+  const sec = document.getElementById('sec-protocol');
+
+  const viewCards = d.views.map(v => `
+    <div class="view-card${v.full?' full':''}">
+      <div class="view-card-top">
+        <div class="view-icon-wrap">${VI[v.icon]||VI.document}</div>
+        <span class="view-title">${v.title}</span>
+      </div>
+      <p class="view-desc">${v.desc}</p>
+      ${v.tags.length ? `<div class="tag-row">${v.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>` : ''}
+    </div>
+  `).join('');
+
+  const pitfalls = d.pitfalls.map(p=>`<li>${p}</li>`).join('');
+  const escalate = d.escalate.map(p=>`<li>${p}</li>`).join('');
+
+  const checkCards = d.checklist.map((item,i) => {
+    const id = `${activeInd}-${i}`;
+    const done = !!checks[id];
+    return `<div class="check-card${done?' checked':''}" data-id="${id}">
+      ${CI[item.icon]||CI.document}
+      <span class="check-label">${item.label}</span>
+      <div class="check-tick${done?' done':' empty'}">${done?`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`:''}</div>
+    </div>`;
+  }).join('');
+
+  sec.innerHTML = `
+    <p class="age-band">${d.age}</p>
+
+    <div class="block">
+      <h2><svg class="sec-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Required views</h2>
+      <div class="views-grid">${viewCards}</div>
+    </div>
+
+    <div class="block warn">
+      <h2><svg class="sec-icon" viewBox="0 0 24 24"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>Common pitfalls</h2>
+      <ul class="plain-list">${pitfalls}</ul>
+    </div>
+
+    <div class="block danger">
+      <h2><svg class="sec-icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Escalate if</h2>
+      <ul class="plain-list">${escalate}</ul>
+    </div>
+
+    <div class="block">
+      <h2><svg class="sec-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>Scan checklist</h2>
+      <div class="check-grid" id="check-grid">${checkCards}</div>
+      <div class="reset-row"><button class="reset-btn" id="reset-btn">Clear checklist</button></div>
+    </div>
+  `;
+
+  sec.querySelectorAll('.check-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const id = card.dataset.id;
+      checks[id] = !checks[id];
+      saveChecks(checks);
+      renderProtocol();
+    });
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    d.checklist.forEach((_,i) => { delete checks[`${activeInd}-${i}`]; });
+    saveChecks(checks);
+    renderProtocol();
+  });
+}
+
+/* ── MEASUREMENTS ── */
+function renderMeasurements() {
+  const kl = kidneyLength(measAge, measMode);
+  const sl = spleenLength(measAge, measMode);
+  const showPylorus = measMode==='neo' || measAge<=0;
+
+  const cards = [
+    {
+      icon:'appendix', name:'Appendix', full:false,
+      rows:[{lbl:'Outer diameter',val:'>6 mm',flag:true}],
+      note:'Abnormal regardless of age. Confirm compressibility.'
+    },
+    {
+      icon:'bowel', name:'Bowel wall', full:false,
+      rows:[{lbl:'Wall thickness',val:'>3 mm',flag:true}],
+      note:'Small bowel. Applies all ages.'
+    },
+    {
+      icon:'kidney', name:'Kidney length', full:false,
+      rows:[
+        {lbl:'Mean',val:fmt(kl.mean)+' cm'},
+        {lbl:'+2 SD (upper)',val:fmt(kl.mean+2*kl.sd)+' cm'},
+        {lbl:'−2 SD (lower)',val:fmt(kl.mean-2*kl.sd)+' cm'},
+      ],
+      note:'Per kidney. Longest axis.'
+    },
+    {
+      icon:'spleen', name:'Spleen length', full:false,
+      rows:[
+        {lbl:'Mean',val:fmt(sl.mean)+' cm'},
+        {lbl:'+2 SD (upper)',val:fmt(sl.mean+2*sl.sd)+' cm'},
+        {lbl:'−2 SD (lower)',val:fmt(sl.mean-2*sl.sd)+' cm'},
+      ],
+      note:'Longest axis, longitudinal plane.'
+    },
+    {
+      icon:'pylorus', name:'Pylorus', full:true,
+      rows:[
+        {lbl:'Muscle wall thickness',val:'>3 mm',flag:true},
+        {lbl:'Canal length',val:'>14 mm',flag:true},
+      ],
+      note: showPylorus ? 'Neonatal thresholds. Assess real-time transit.' : 'Most relevant under 3 months. Assess real-time transit.'
+    },
+  ];
+
+  const ageDisplay = measMode==='neo'
+    ? `${measAge} wks gestational`
+    : (measAge===0 ? '<1 year' : `${measAge} year${measAge!==1?'s':''}`);
+
+  document.getElementById('sec-measurements').innerHTML = `
+    <div class="block">
+      <h2><svg class="sec-icon" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Reference measurements</h2>
+
+      <div class="meas-toggle">
+        <button class="meas-toggle-btn${measMode==='neo'?' active':''}" onclick="setMeasMode('neo')">Neonate (weeks)</button>
+        <button class="meas-toggle-btn${measMode==='child'?' active':''}" onclick="setMeasMode('child')">Child (years)</button>
+      </div>
+
+      <div class="age-row">
+        <span class="age-row-label">${measMode==='neo'?'Gestation':'Age'}</span>
+        <input type="range" id="meas-slider"
+          min="${measMode==='neo'?23:0}" max="${measMode==='neo'?44:18}"
+          value="${measAge}" step="1">
+        <span class="age-row-val">${ageDisplay}</span>
+      </div>
+
+      <div class="meas-grid">
+        ${cards.map(c=>`
+          <div class="meas-card${c.full?' full':''}">
+            <div class="meas-head">
+              <div class="meas-icon-wrap">${MEAS_ICONS[c.icon]}</div>
+              <span class="meas-name">${c.name}</span>
+            </div>
+            <div class="meas-rows">
+              ${c.rows.map(r=>`<div class="meas-row"><span class="meas-row-lbl">${r.lbl}</span><span class="meas-row-val${r.flag?' abnormal':''}">${r.val}</span></div>`).join('')}
+            </div>
+            ${c.note?`<p class="meas-note">${c.note}</p>`:''}
+          </div>
+        `).join('')}
+      </div>
+
+      <p class="ref-note">Values from published paediatric nomograms (Dinkel, Konus).<br>Confirm against departmental protocol before clinical use.</p>
+    </div>
+  `;
+
+  document.getElementById('meas-slider').addEventListener('input', function() {
+    measAge = parseInt(this.value);
+    renderMeasurements();
+  });
+}
+
+function setMeasMode(m) {
+  measMode = m;
+  measAge = m==='neo' ? 32 : 5;
+  renderMeasurements();
+}
+
+/* ── INIT ── */
+const main = document.getElementById('main');
+main.innerHTML = `
+  <div id="sec-protocol"></div>
+  <div id="sec-measurements" class="section-hidden"></div>
+`;
+
+renderTabs();
+renderProtocol();
+renderMeasurements();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
